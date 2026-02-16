@@ -14,6 +14,8 @@ const seedDB = async () => {
 
 // Close the mongoDB connection and exit
 seedDB().then(async () => {
+    console.log('Seeding DB:', Mongoose.connection.name);
+    console.log('Trips sample:', trips[0].perPerson);
     await Mongoose.connection.close();
     process.exit(0);
 }); 
