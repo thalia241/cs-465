@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TripCard } from '../trip-card/trip-card'; 
 
@@ -6,6 +6,7 @@ import { TripData } from '../services/trip-data';
 import { Trip } from '../models/trip'; 
 
 import { Router } from '@angular/router'; 
+import { AuthenticationService } from '../services/authentication'; 
 
 
 @Component({ 
@@ -19,12 +20,14 @@ import { Router } from '@angular/router';
 
 export class TripListing implements OnInit {
 
-  trips!: Trip[];
+  trips!: Trip[] 
   message: string = '';
 
   constructor(
     private tripData: TripData,
-    private router: Router
+    private router: Router,
+    private cdr: ChangeDetectorRef,
+    private authenticationService: AuthenticationService
   ) {
     console.log('trip-listing constructor');
   }
@@ -34,6 +37,7 @@ export class TripListing implements OnInit {
       .subscribe({
         next: (value: any) => {
           this.trips = value;
+          this.cdr.detectChanges(); 
 
           if (value.length > 0) {
             this.message = 'There are ' + value.length + ' trips available.';
@@ -57,4 +61,12 @@ export class TripListing implements OnInit {
   public addTrip(): void {
     this.router.navigate(['add-trip']);
   }
+
+  public onTripDeleted(_: string): void {
+    this.getStuff();
+  }
+
+  public isLoggedIn() { 
+    return this.authenticationService.isLoggedIn(); 
+  } 
 }  

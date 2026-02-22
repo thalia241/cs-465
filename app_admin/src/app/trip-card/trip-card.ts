@@ -1,7 +1,9 @@
-import { Component, OnInit, Input } from '@angular/core';
+import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { Trip } from '../models/trip';
+import { TripData } from '../services/trip-data';
+import { AuthenticationService } from '../services/authentication';
 
 @Component({
   selector: 'app-trip-card',
@@ -16,7 +18,9 @@ export class TripCard implements OnInit {
   
   trip!: Trip;
 
-  constructor(private router: Router) {}
+  @Output() deleted = new EventEmitter<string>();
+
+  constructor(private router: Router, private tripData: TripData, private authenticationService: AuthenticationService) {}
 
   ngOnInit(): void {
   }
@@ -26,5 +30,22 @@ export class TripCard implements OnInit {
     localStorage.setItem('tripCode', trip.code);
     this.router.navigate(['edit-trip']);
   }
+
+  public deleteTrip(tripCode: string): void {
+    this.tripData.deleteTrip(tripCode).subscribe({
+      next: () => {
+        this.deleted.emit(tripCode);  
+      },
+      error: (error) => {
+        console.log('Error deleting trip:', error);
+    }
+    });
+  }
+
+  public isLoggedIn() {
+    return this.authenticationService.isLoggedIn(); 
+
+  }
+
 }
  

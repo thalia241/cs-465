@@ -140,10 +140,34 @@ const tripsUpdateTrip = async (req, res) => {
   // console.log(q);
 };
 
+const tripsDelete = async (req, res) => {
+  const tripCode = req.params.tripCode;
+
+  if (!tripCode) {
+    return res.status(400).json({ message: 'tripCode is required' });
+  }
+
+  try {
+    const deleted = await Model.findOneAndDelete({ code: tripCode }).exec();
+
+    if (!deleted) {
+      return res.status(404).json({ message: 'Trip not found' });
+    }
+
+    return res.status(204).send();
+  } catch (err) {
+    return res.status(500).json(err);  
+  }
+
+  // Uncomment the following line to show results of operation
+  // console.log(q) 
+}; 
+
 
 module.exports = {
     tripsList,
     tripsFindByCode,
     tripsAddTrip,
-    tripsUpdateTrip 
+    tripsUpdateTrip,
+    tripsDelete 
 };  
